@@ -105,9 +105,53 @@ body.lightbox-open{overflow:hidden}
 .birth-order{margin:10px 0 8px;color:#6a4a26;font-size:.92rem;font-weight:600;letter-spacing:.02em}
 @media(max-width:640px){.couple-intro{grid-template-columns:1fr}.couple-portrait{height:360px;max-width:100%}}
 
+
+/* Sampul pembuka: halaman isi disembunyikan sampai tamu menekan tombol. */
+body:not(.invite-open) > header.hero,
+body:not(.invite-open) > main,
+body:not(.invite-open) > .music-dock,
+body:not(.invite-open) > .scroll-leaf {display:none !important}
+#openingCover{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at center,#fffaf0 0%,#e8d8bd 100%);perspective:1400px;overflow:hidden}
+#openingCover[hidden]{display:none}
+.opening-card{position:relative;width:min(100%,440px);min-height:min(690px,84svh);display:flex;align-items:center;justify-content:center;text-align:center;padding:34px 25px;border:1px solid #b18b53;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(246,235,215,.96));box-shadow:0 22px 65px rgba(57,37,18,.24);overflow:hidden}
+.opening-card:before,.opening-card:after{content:"❧";position:absolute;color:#b18b53;font-size:44px;opacity:.7}
+.opening-card:before{top:14px;left:18px;transform:rotate(-35deg)}
+.opening-card:after{right:18px;bottom:14px;transform:rotate(145deg)}
+.opening-copy{position:relative;z-index:4;color:#5b4327}
+.opening-kicker{font:11px Arial,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#927044}
+.opening-names{font:clamp(38px,10vw,54px)/1.2 Georgia,serif;margin:28px 0 16px;color:#634829}
+.opening-date{font:13px Arial,sans-serif;letter-spacing:.12em;color:#806544}
+.opening-rule{width:78px;height:1px;background:#b18b53;margin:22px auto}
+.opening-instruction{font:13px/1.7 Georgia,serif;color:#78644c;margin:22px auto}
+#openInvitationBtn{border:1px solid #9c7743;background:#8b683b;color:#fffaf0;padding:13px 25px;font:12px Arial,sans-serif;letter-spacing:.12em;cursor:pointer;box-shadow:0 5px 16px rgba(76,48,20,.18)}
+#openInvitationBtn:active{transform:scale(.98)}
+.opening-door{position:absolute;top:0;bottom:0;width:50%;z-index:3;background:linear-gradient(135deg,#f7eedf,#e9d7b8);border:1px solid #b18b53;backface-visibility:hidden;transition:transform 1.15s cubic-bezier(.7,0,.2,1)}
+.opening-door.left{left:0;transform-origin:left center;border-right:1px solid #b18b53}
+.opening-door.right{right:0;transform-origin:right center;border-left:1px solid #b18b53}
+#openingCover.is-opening .opening-door.left{transform:rotateY(-125deg)}
+#openingCover.is-opening .opening-door.right{transform:rotateY(125deg)}
+#openingCover.is-opening .opening-card{animation:cover-pop .9s .25s ease forwards}
+#openingCover.is-opening{animation:cover-fade .55s 1.05s ease forwards;pointer-events:none}
+@keyframes cover-pop{0%{transform:scale(1)}65%{transform:scale(1.08) translateY(-8px)}100%{transform:scale(1.14) translateY(-14px);opacity:0}}
+@keyframes cover-fade{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.opening-door,#openingCover.is-opening,.opening-card{transition:none;animation:none!important}#openingCover.is-opening{opacity:0}}
 </style>
 </head>
 <body>
+<div id="openingCover" role="dialog" aria-label="Sampul undangan Bayu dan Rani">
+ <div class="opening-card">
+  <div class="opening-copy">
+   <div class="opening-kicker">The Wedding Celebration</div>
+   <div class="opening-names">Bayu <span style="font-size:.72em;color:#a47c42">&</span> Rani</div>
+   <div class="opening-rule"></div>
+   <div class="opening-date">KAMIS · 31 DESEMBER 2026</div>
+   <p class="opening-instruction">Dengan penuh cinta dan rasa syukur<br>kami mengundang Anda untuk berbagi kebahagiaan.</p>
+   <button id="openInvitationBtn" type="button">LIHAT UNDANGAN</button>
+  </div>
+  <span class="opening-door left" aria-hidden="true"></span>
+  <span class="opening-door right" aria-hidden="true"></span>
+ </div>
+</div>
 <header class="hero">
  <div class="panel">
   <div class="kicker">A Celebration of Love</div>
@@ -119,7 +163,7 @@ body.lightbox-open{overflow:hidden}
   <p>13.00 WITA – selesai</p>
   <a class="btn" href="#undangan">LIHAT UNDANGAN</a>
   <button class="btn" id="musicBtn" type="button">♫ PUTAR MUSIK</button>
-  <audio id="gamelan" preload="none" loop src="https://upload.wikimedia.org/wikipedia/commons/c/c8/Gamelan_Anklung_Berong_Pengetjet_%281931%29.ogg"></audio>
+  <audio id="gamelan" preload="none" loop src="rindik.mp3"></audio>
   <p style="font:11px Arial,sans-serif;color:#65594e;margin:12px 0 0">Nikmati alunan musik Bali untuk menemani momen istimewa ini.</p>
  </div>
 </header>
@@ -213,7 +257,9 @@ let days=Math.floor(d/86400000),h=Math.floor(d/3600000)%24,m=Math.floor(d/60000)
 document.getElementById('countdown').textContent=`${days} hari · ${h} jam · ${m} menit · ${s} detik`;}
 tick();setInterval(tick,1000);
 const audio=document.getElementById('gamelan'),musicBtn=document.getElementById('musicBtn');
-musicBtn.addEventListener('click',async()=>{try{if(audio.paused){await audio.play();musicBtn.textContent='Ⅱ JEDA GAMELAN BALI'}else{audio.pause();musicBtn.textContent='♫ PUTAR MUSIK'}}catch(e){musicBtn.textContent='MUSIK TIDAK DAPAT DIPUTAR';}});
+function updateMusicButton(){musicBtn.textContent=audio.paused?'♫ PUTAR MUSIK':'Ⅱ JEDA MUSIK RINDIK';}
+musicBtn.addEventListener('click',async()=>{try{if(audio.paused){await audio.play();}else{audio.pause();}updateMusicButton();}catch(e){musicBtn.textContent='MUSIK TIDAK DAPAT DIPUTAR';}});
+audio.addEventListener('play',updateMusicButton);audio.addEventListener('pause',updateMusicButton);
 document.getElementById('shareBtn').addEventListener('click',async()=>{if(navigator.share){try{await navigator.share({title:'Undangan Bayu & Rani',text:'Undangan pernikahan Bayu & Rani'});}catch(e){}}else{alert('Setelah website online, salin alamat website dari browser untuk membagikannya.')}});
 </script>
 <script>
@@ -324,6 +370,24 @@ document.getElementById('shareBtn').addEventListener('click',async()=>{if(naviga
      catch(e) { result.textContent = 'Salin link ini secara manual: ' + generated; }
    });
  }
+})();
+</script>
+
+<script>
+// Animasi sampul membuka ke luar; isi undangan baru ditampilkan setelah diklik.
+(function(){
+ const cover=document.getElementById('openingCover');
+ const button=document.getElementById('openInvitationBtn');
+ if(!cover||!button)return;
+ button.addEventListener('click',function(){
+   if(cover.classList.contains('is-opening'))return;
+   const music=document.getElementById('gamelan');
+   const musicControl=document.getElementById('musicBtn');
+   if(music){music.play().then(()=>{if(musicControl)musicControl.textContent='Ⅱ JEDA MUSIK RINDIK';}).catch(()=>{if(musicControl)musicControl.textContent='♫ PUTAR MUSIK';});}
+   cover.classList.add('is-opening');
+   document.body.classList.add('invite-open');
+   window.setTimeout(function(){cover.hidden=true;window.scrollTo({top:0,behavior:'instant'});},1650);
+ });
 })();
 </script>
 </body></html>
